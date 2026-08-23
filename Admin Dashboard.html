@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FEAZTO Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFAFA;
+    --paper: #FFFFFF;
+    --ink: #141414;
+    --ink-soft: #5A5A5A;
+    --ink-faint: #A8A8A8;
+    --yellow: #FFD60A;
+    --yellow-soft: #FFF1A8;
+    --yellow-deep: #E6B800;
+    --yellow-tint: #FFFAE0;
+    --danger: #E5484D;
+    --danger-soft: #FFE3E4;
+    --success: #1F9D6B;
+    --success-soft: #D8F3E6;
+    --warn: #E5A500;
+    --warn-soft: #FFF1CC;
+    --info: #3A7DE6;
+    --info-soft: #DEEAFB;
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg); color: var(--ink); font-size: 14px; overflow: hidden; }
+  
+  /* Layout */
+  .app-container { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }
+  .sidebar { background: var(--paper); border-right: 1.5px dashed var(--ink); display: flex; flex-direction: column; height: 100vh; overflow-y: auto; padding: 16px; }
+  .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar { background: var(--paper); border-bottom: 1.5px dashed var(--ink); padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  .content-area { flex: 1; overflow-y: auto; padding: 24px; background-image: linear-gradient(rgba(20,20,20,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(20,20,20,0.03) 1px, transparent 1px); background-size: 24px 24px; }
+  
+  /* Wireframe Elements */
+  .wf-box { background: var(--paper); border: 1.5px dashed var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 rgba(20,20,20,0.08); position: relative; }
+  .wf-box-solid { border-style: solid; border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .wf-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 4px; display: block; }
+  
+  /* Typography */
+  .page-title { font-weight: 800; font-size: 24px; line-height: 1.2; }
+  .page-sub { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+  .card-title { font-weight: 800; font-size: 16px; line-height: 1; }
+  
+  /* Navigation */
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); transition: all 0.15s; margin-bottom: 2px; border: 1.5px solid transparent; }
+  .nav-item:hover { background: var(--yellow-tint); }
+  .nav-item.active { background: var(--yellow); border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--ink); color: var(--yellow); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 100px; font-family: 'Inter', sans-serif; }
+  .nav-item.active .nav-badge { background: var(--paper); color: var(--ink); }
+  .nav-group-title { font-weight: 800; color: var(--ink-faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding: 16px 8px 4px; }
+  
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--paper); font-weight: 600; font-size: 12px; cursor: pointer; transition: all 0.15s; color: var(--ink); font-family: 'Inter', sans-serif; }
+  .btn:hover { background: var(--yellow-tint); transform: translateY(-1px); }
+  .btn-primary { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+  .btn-primary:hover { background: var(--yellow-deep); box-shadow: 3px 3px 0 var(--ink); }
+  .btn-success { color: var(--success); border-color: var(--success); }
+  .btn-success:hover { background: var(--success-soft); }
+  .btn-danger { color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { padding: 6px 10px; font-size: 11px; }
+  .btn-xs { padding: 4px 8px; font-size: 10px; border-radius: 6px; }
+  
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: 0.03em; }
+  .b-pending, .b-open, .b-in_progress { color: var(--warn); background: var(--warn-soft); }
+  .b-approved, .b-delivered, .b-active, .b-verified, .b-success, .b-resolved { color: var(--success); background: var(--success-soft); }
+  .b-rejected, .b-failed, .b-suspended, .b-delayed, .b-cancelled { color: var(--danger); background: var(--danger-soft); }
+  .b-info, .b-preparing, .b-ready, .b-on_the_way, .b-picked_up, .b-rider_assigned, .b-vendor_accepted, .b-payment, .b-order_placed { color: var(--info); background: var(--info-soft); }
+  .b-neutral { color: var(--ink-soft); background: #F0EFE9; }
+  
+  /* Inputs */
+  .input, .select { width: 100%; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); font-size: 13px; outline: none; font-family: 'Inter', sans-serif; font-weight: 500; }
+  .input:focus { box-shadow: 0 0 0 3px var(--yellow-soft); }
+  
+  /* Tables */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); padding: 10px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
+  .tbl td { padding: 12px 10px; border-bottom: 1px dashed rgba(20,20,20,0.1); font-size: 13px; vertical-align: middle; }
+  .tbl tr:hover td { background: var(--yellow-tint); }
+  
+  /* Stats */
+  .stat-card { background: var(--paper); border: 1.5px dashed var(--ink); border-radius: 12px; padding: 16px; position: relative; overflow: hidden; }
+  .stat-card.featured { background: var(--yellow); border-style: solid; box-shadow: 4px 4px 0 var(--ink); }
+  .stat-val { font-weight: 800; font-size: 28px; line-height: 1; margin-top: 4px; }
+  
+  /* Timeline */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 11px; top: 12px; bottom: 12px; width: 2px; background: var(--ink-faint); }
+  .tl-step { position: relative; padding-bottom: 20px; }
+  .tl-step::before { content: ''; position: absolute; left: -18px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .tl-step.done::before { background: var(--yellow); }
+  .tl-step.current::before { background: var(--ink); }
+  .tl-step.pending::before { border-style: dashed; }
+  .tl-title { font-weight: 600; font-size: 13px; }
+  .tl-step.pending .tl-title { color: var(--ink-faint); }
+  .tl-time { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(20,20,20,0.6); z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; backdrop-filter: blur(2px); }
+  .modal-card { background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; width: 100%; max-width: 640px; box-shadow: 8px 8px 0 var(--yellow); animation: pop 0.2s ease; margin-bottom: 40px; }
+  @keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head { padding: 16px 20px; border-bottom: 1.5px dashed var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 20px; max-height: 65vh; overflow-y: auto; }
+  .modal-foot { padding: 12px 20px; border-top: 1.5px dashed var(--ink); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg); border-radius: 0 0 14px 14px; }
+  
+  /* Toast */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: var(--paper); border: 1.5px solid var(--ink); border-left: 6px solid var(--yellow); border-radius: 8px; padding: 12px 16px; box-shadow: 4px 4px 0 var(--ink); display: flex; align-items: center; gap: 10px; min-width: 280px; animation: slideIn 0.2s ease; }
+  .toast.success { border-left-color: var(--success); }
+  .toast.danger { border-left-color: var(--danger); }
+  .toast.warn { border-left-color: var(--warn); }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--ink-faint); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="mb-4" style="border: 1.5px dashed var(--ink); border-radius: 12px; padding: 8px; background: var(--paper); display: flex; justify-content: center; align-items: center; position: relative;">
+      <img src="https://z-cdn-media.chatglm.cn/files/1b5699e9-e95f-4a93-bb4f-84052068e2f9.jpeg?auth_key=1887415989-3bb9d7a4e36c4a3d8fda75dc85593415-0-c04aff01eee26800c7d4340cd29f1c15" alt="FEAZTO" style="height: 32px; width: auto;" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'">
+      <div id="logo-fallback" style="display: none; align-items: center; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: -1px; padding: 4px 0;">
+        <span style="color: #141414">FEA</span><span style="color: #FFD60A">Z</span><span style="color: #141414">TO</span>
+      </div>
+    </div>
+
+    <nav id="nav-menu" class="flex-1">
+      <div class="nav-group-title">Overview</div>
+      <div class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" data-view="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+        Analytics
+      </div>
+      
+      <div class="nav-group-title">Operations</div>
+      <div class="nav-item" data-view="vendors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5M5 9v11h14V9M9 13h6"/></svg>
+        Vendor Verification
+        <span class="nav-badge" id="badge-vendors">3</span>
+      </div>
+      <div class="nav-item" data-view="riders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h3l2 3v5h-5M5.5 14.5L8 9h7l-2 5"/></svg>
+        Rider Verification
+        <span class="nav-badge" id="badge-riders">1</span>
+      </div>
+      <div class="nav-item" data-view="food">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11h18M5 11v9h14v-9M9 11V7a3 3 0 0 1 6 0v4"/></svg>
+        Food & Menu
+        <span class="nav-badge" id="badge-food">2</span>
+      </div>
+      <div class="nav-item" data-view="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l1 4H8zM7 7h10l-1 14H8z"/></svg>
+        Detailed Orders
+        <span class="nav-badge" id="badge-orders">6</span>
+      </div>
+      <div class="nav-item" data-view="live-delivery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h13l3-3v6h-3M3 12V8h8l2 4"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        Live Delivery
+        <span class="nav-badge" id="badge-live">5</span>
+      </div>
+      
+      <div class="nav-group-title">Content & Support</div>
+      <div class="nav-item" data-view="regional">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        Regional & Cultural
+      </div>
+      <div class="nav-item" data-view="support">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        Support & Complaints
+        <span class="nav-badge" id="badge-support">3</span>
+      </div>
+      
+      <div class="nav-group-title">Finance & System</div>
+      <div class="nav-item" data-view="finance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+        Finance
+      </div>
+      <div class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        Reports
+      </div>
+      <div class="nav-item" data-view="admins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Admin Management
+      </div>
+      <div class="nav-item" data-view="audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l2 2 4-4M8 17h8"/></svg>
+        Audit Logs
+      </div>
+    </nav>
+    
+    <div style="margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--ink-faint);">
+      <div class="flex items-center gap-2 p-2" style="border: 1.5px dashed var(--ink); border-radius: 8px;">
+        <div style="width: 32px; height: 32px; background: var(--yellow); border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800;">A</div>
+        <div>
+          <div style="font-weight: 700; font-size: 12px; line-height: 1;">Arjun Mehta</div>
+          <div style="font-size: 10px; color: var(--ink-soft); font-weight: 500;">SUPER ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title" class="page-title">Dashboard</h1>
+        <p id="page-sub" class="page-sub">Welcome back, Arjun — here’s what needs your attention today</p>
+      </div>
+      <div style="flex: 1; max-width: 400px; margin-left: auto; position: relative;">
+        <input id="global-search" type="text" class="input" placeholder="Search vendors, riders, orders, complaints...">
+        <svg style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink-soft);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <button class="btn btn-sm" id="notif-btn" style="position: relative; width: 40px; height: 40px; padding: 0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+        <span id="notif-dot" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; background: var(--danger); border: 1.5px solid var(--paper); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; color: white; font-weight: 700;">3</span>
+      </button>
+    </header>
+    
+    <div class="content-area" id="content"></div>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-container"></div>
+
+<script>
+// ==========================================
+// FEAZTO ADMIN PROTOTYPE - STATE & DATA
+// ==========================================
+const DB = {
+  stats: { totalOrders: 1248, totalRevenue: 245860, activeVendors: 47, activeRiders: 89, customers: 5421, deliverySuccess: 94.2 },
+  
+  vendors: [
+    { id: 'V001', name: 'Home Bites Kitchen', owner: 'Anita Sharma', email: 'anita@homebites.in', phone: '+91 98200 11223', city: 'Mumbai', cuisine: 'North Indian', rating: 4.7, orders: 312, status: 'pending', applied: '12 Aug', docs: ['FSSAI License #11522034000123', 'GST Certificate 27ABCDE1234F1Z5', 'Bank Account Proof', 'Owner ID (Aadhaar)'] },
+    { id: 'V002', name: 'Spice Route', owner: 'Vikram Patel', email: 'vikram@spiceroute.in', phone: '+91 98212 33445', city: 'Pune', cuisine: 'South Indian', rating: 4.5, orders: 268, status: 'approved', applied: '03 Aug', docs: ['FSSAI License #11522034000456', 'GST Certificate 27FGHIJ5678K1Z2', 'Bank Account Proof'] },
+    { id: 'V003', name: 'Tandoor Express', owner: 'Rajesh Khanna', email: 'rajesh@tandoorexpress.in', phone: '+91 98223 44556', city: 'Delhi', cuisine: 'Mughlai', rating: 4.3, orders: 198, status: 'pending', applied: '14 Aug', docs: ['FSSAI License #11522034000789', 'GST Certificate 07KLMNO9012P3Z4', 'Bank Account Proof', 'Owner ID (PAN)'] },
+    { id: 'V004', name: 'Curry Leaf', owner: 'Meena Iyer', email: 'meena@curryleaf.in', phone: '+91 98234 55667', city: 'Bengaluru', cuisine: 'South Indian', rating: 4.6, orders: 241, status: 'changes_requested', applied: '09 Aug', docs: ['FSSAI License #11522034000345 (expired)', 'GST Certificate 29PQRST3456U7Z8', 'Bank Account Proof (pending)'] },
+    { id: 'V005', name: 'Biryani House', owner: 'Imran Khan', email: 'imran@biryanihouse.in', phone: '+91 98245 66778', city: 'Hyderabad', cuisine: 'Hyderabadi', rating: 4.8, orders: 389, status: 'approved', applied: '21 Jul', docs: ['FSSAI License #11522034000999', 'GST Certificate 36UVWXY1234A5Z6', 'Bank Account Proof', 'Owner ID (Aadhaar)'] },
+    { id: 'V006', name: 'Pasta Lane', owner: 'Sofia D\'Souza', email: 'sofia@pastalane.in', phone: '+91 98256 77889', city: 'Goa', cuisine: 'Italian', rating: 4.1, orders: 87, status: 'rejected', applied: '28 Jul', docs: ['FSSAI License #11522034000555', 'GST Certificate (missing)'] }
+  ],
+  
+  riders: [
+    { id: 'R001', name: 'Rajesh Kumar', phone: '+91 99300 11111', vehicle: 'Honda Activa', regNo: 'MH02 AB 1234', license: 'MH0120190001234', city: 'Mumbai', rating: 4.7, deliveries: 412, status: 'verified', joined: '10 Jan' },
+    { id: 'R002', name: 'Priya Singh', phone: '+91 99300 22222', vehicle: 'TVS Jupiter', regNo: 'MH01 CD 5678', license: 'MH0120210002233', city: 'Mumbai', rating: 0, deliveries: 0, status: 'pending', joined: '13 Aug' },
+    { id: 'R003', name: 'Amit Verma', phone: '+91 99300 33333', vehicle: 'Royal Enfield', regNo: 'DL01 EF 9012', license: 'DL0120180003344', city: 'Delhi', rating: 4.5, deliveries: 356, status: 'verified', joined: '05 Feb' },
+    { id: 'R004', name: 'Sanjay Gupta', phone: '+91 99300 44444', vehicle: 'Bajaj Pulsar', regNo: 'KA02 GH 3456', license: 'KA0120200004455', city: 'Bengaluru', rating: 3.2, deliveries: 201, status: 'suspended', joined: '18 Mar' },
+    { id: 'R005', name: 'Imran Sheikh', phone: '+91 99300 66666', vehicle: 'TVS Apache', regNo: 'TS01 KL 1122', license: 'TS0120210006677', city: 'Hyderabad', rating: 4.6, deliveries: 298, status: 'verified', joined: '22 Apr' }
+  ],
+  
+  foods: [
+    { id: 'F001', name: 'Hyderabadi Dum Biryani', vendor: 'Biryani House', category: 'Main Course', cuisine: 'Hyderabadi', price: 280, available: true, status: 'approved', orders: 412 },
+    { id: 'F002', name: 'Butter Chicken', vendor: 'Home Bites Kitchen', category: 'Main Course', cuisine: 'North Indian', price: 240, available: true, status: 'approved', orders: 367 },
+    { id: 'F003', name: 'Masala Dosa', vendor: 'Curry Leaf', category: 'Breakfast', cuisine: 'South Indian', price: 120, available: true, status: 'pending', orders: 0 },
+    { id: 'F004', name: 'Paneer Tikka', vendor: 'Tandoor Express', category: 'Starter', cuisine: 'Mughlai', price: 180, available: false, status: 'approved', orders: 156 },
+    { id: 'F005', name: 'Pasta Alfredo', vendor: 'Pasta Lane', category: 'Main Course', cuisine: 'Italian', price: 220, available: true, status: 'pending', orders: 0 },
+    { id: 'F006', name: 'Veg Hakka Noodles', vendor: 'Wok This Way', category: 'Main Course', cuisine: 'Chinese', price: 160, available: true, status: 'approved', orders: 189 }
+  ],
+  
+  regions: [
+    { id: 'RG1', name: 'North India', foods: 312, vendors: 18, signature: 'Butter Chicken, Chole Bhature' },
+    { id: 'RG2', name: 'South India', foods: 268, vendors: 12, signature: 'Masala Dosa, Chicken 65' },
+    { id: 'RG3', name: 'Hyderabad', foods: 189, vendors: 8, signature: 'Dum Biryani, Haleem' },
+    { id: 'RG4', name: 'Bengal & East', foods: 142, vendors: 7, signature: 'Rosogolla, Macher Jhol' },
+    { id: 'RG5', name: 'West India', foods: 198, vendors: 9, signature: 'Dhokla, Vada Pav' }
+  ],
+  
+  stories: [
+    { id: 'S1', type: 'Food Story', title: 'The Royal Biryani of Hyderabad', author: 'Imran Khan', region: 'Hyderabad', status: 'published', date: '10 Aug' },
+    { id: 'S2', type: 'Cook Story', title: 'Anita\'s Home Bites Legacy', author: 'Anita Sharma', region: 'North India', status: 'published', date: '08 Aug' },
+    { id: 'S3', type: 'Food Story', title: 'Dosa: From Udupi to the World', author: 'Editorial', region: 'South India', status: 'draft', date: '14 Aug' },
+    { id: 'S4', type: 'Festival', title: 'Onam Sadya Special', author: 'Regional Editor', region: 'South India', status: 'scheduled', date: '28 Aug' },
+    { id: 'S5', type: 'Collection', title: 'Ramadan Haleem Trail', author: 'Curated', region: 'Hyderabad', status: 'published', date: '05 Mar' }
+  ],
+  
+  orders: [
+    { id: 'ORD12345', customer: 'Aarav Patel', vendor: 'Home Bites Kitchen', rider: 'Rajesh Kumar', items: [{name: 'Butter Chicken', qty: 1, price: 240}, {name: 'Butter Naan', qty: 4, price: 40}], total: 400, status: 'preparing', time: '12:34 PM', payment: 'Paid · UPI', address: 'B-202, Oberoi Splendor, Andheri West', timeline: ['order_placed', 'payment', 'vendor_accepted', 'preparing'] },
+    { id: 'ORD12344', customer: 'Diya Sharma', vendor: 'Biryani House', rider: 'Amit Verma', items: [{name: 'Hyderabadi Dum Biryani', qty: 2, price: 280}], total: 560, status: 'delivered', time: '11:45 AM', payment: 'Paid · Card', address: 'Flat 14, Lotus Residency, Powai', timeline: ['order_placed', 'payment', 'vendor_accepted', 'preparing', 'ready', 'rider_assigned', 'picked_up', 'on_the_way', 'delivered'] },
+    { id: 'ORD12343', customer: 'Kabir Singh', vendor: 'Tandoor Express', rider: 'Priya Singh', items: [{name: 'Paneer Tikka', qty: 1, price: 180}], total: 180, status: 'on_the_way', time: '12:10 PM', payment: 'Paid · Wallet', address: '401, Sea View, Bandra East', timeline: ['order_placed', 'payment', 'vendor_accepted', 'preparing', 'ready', 'rider_assigned', 'picked_up', 'on_the_way'] },
+    { id: 'ORD12342', customer: 'Ananya Reddy', vendor: 'Curry Leaf', rider: '—', items: [{name: 'Masala Dosa', qty: 4, price: 120}], total: 480, status: 'ready', time: '11:30 AM', payment: 'Paid · UPI', address: '12, Jayanagar 4 Block, Bengaluru', timeline: ['order_placed', 'payment', 'vendor_accepted', 'preparing', 'ready'] },
+    { id: 'ORD12341', customer: 'Vivaan Mehta', vendor: 'Spice Route', rider: '—', items: [{name: 'Veg Hakka Noodles', qty: 2, price: 160}], total: 320, status: 'vendor_accepted', time: '11:15 AM', payment: 'Paid · UPI', address: '55, Koregaon Park, Pune', timeline: ['order_placed', 'payment', 'vendor_accepted'] },
+    { id: 'ORD12340', customer: 'Ishaan Gupta', vendor: 'Biryani House', rider: 'Sanjay Gupta', items: [{name: 'Hyderabadi Dum Biryani', qty: 5, price: 280}], total: 1400, status: 'delayed', time: '10:50 AM', payment: 'Paid · Card', address: 'D-901, Hiranandani, Powai', timeline: ['order_placed', 'payment', 'vendor_accepted', 'preparing', 'ready', 'rider_assigned', 'picked_up'] }
+  ],
+  
+  deliveries: [
+    { id: 'DEL001', order: 'ORD12345', rider: 'Rajesh Kumar', pickup: 'Home Bites Kitchen', drop: 'Andheri West', status: 'picked_up', eta: '15 min', distance: '2.3 km' },
+    { id: 'DEL002', order: 'ORD12343', rider: 'Priya Singh', pickup: 'Tandoor Express', drop: 'Bandra East', status: 'on_the_way', eta: '8 min', distance: '1.4 km' },
+    { id: 'DEL003', order: 'ORD12340', rider: 'Sanjay Gupta', pickup: 'Biryani House', drop: 'Powai', status: 'delayed', eta: '45 min (late)', distance: '6.8 km' },
+    { id: 'DEL004', order: 'ORD12336', rider: 'Imran Sheikh', pickup: 'Biryani House', drop: 'Hitech City', status: 'on_the_way', eta: '12 min', distance: '3.5 km' },
+    { id: 'DEL005', order: 'ORD12334', rider: 'Rajesh Kumar', pickup: 'Wok This Way', drop: 'Andheri East', status: 'rider_assigned', eta: '22 min', distance: '4.1 km' }
+  ],
+  
+  transactions: [
+    { id: 'TXN001', type: 'Customer Payment', ref: 'ORD12345', party: 'Aarav Patel', amount: 400, commission: 40, status: 'success', method: 'UPI', time: '12:34 PM' },
+    { id: 'TXN002', type: 'Vendor Payout', ref: 'V005', party: 'Biryani House', amount: 18400, commission: 0, status: 'pending', method: 'NEFT', time: '10:00 AM' },
+    { id: 'TXN003', type: 'Rider Earning', ref: 'R001', party: 'Rajesh Kumar', amount: 2340, commission: 0, status: 'pending', method: 'Wallet', time: '09:30 AM' },
+    { id: 'TXN004', type: 'Refund', ref: 'ORD12298', party: 'Rohit Verma', amount: -320, commission: 0, status: 'success', method: 'UPI', time: 'Yesterday' },
+    { id: 'TXN005', type: 'Customer Payment', ref: 'ORD12330', party: 'Sneha Kapoor', amount: 820, commission: 82, status: 'failed', method: 'Card', time: '11:50 AM' }
+  ],
+  
+  admins: [
+    { id: 'AD001', name: 'Arjun Mehta', email: 'arjun@feazto.com', role: 'Super Admin', status: 'active', joined: '01 Jan' },
+    { id: 'AD002', name: 'Nisha Rao', email: 'nisha@feazto.com', role: 'Operations', status: 'active', joined: '14 Jan' },
+    { id: 'AD003', name: 'Karan Malhotra', email: 'karan@feazto.com', role: 'Finance', status: 'active', joined: '20 Jan' },
+    { id: 'AD004', name: 'Riya Kapoor', email: 'riya@feazto.com', role: 'Support', status: 'active', joined: '03 Feb' },
+    { id: 'AD005', name: 'Tara Nair', email: 'tara@feazto.com', role: 'Content', status: 'inactive', joined: '15 Feb' },
+    { id: 'AD006', name: 'Sahil Khan', email: 'sahil@feazto.com', role: 'Operations', status: 'suspended', joined: '28 Feb' }
+  ],
+  
+  permissions: {
+    'Super Admin': ['Dashboard', 'Vendors', 'Riders', 'Food', 'Orders', 'Live Delivery', 'Support', 'Finance', 'Admins', 'Audit', 'Reports', 'Analytics'],
+    'Operations': ['Dashboard', 'Vendors', 'Riders', 'Orders', 'Live Delivery', 'Support', 'Reports'],
+    'Finance': ['Dashboard', 'Finance', 'Reports', 'Analytics'],
+    'Support': ['Dashboard', 'Support', 'Orders'],
+    'Content': ['Dashboard', 'Food', 'Regional', 'Reports']
+  },
+  
+  auditLogs: [
+    { id: 'AL001', admin: 'Arjun Mehta', role: 'Super Admin', action: 'Approved vendor', target: 'Biryani House (V005)', time: '14 Aug · 12:18 PM' },
+    { id: 'AL002', admin: 'Nisha Rao', role: 'Operations', action: 'Suspended rider', target: 'Sanjay Gupta (R004)', time: '14 Aug · 11:42 AM' },
+    { id: 'AL003', admin: 'Karan Malhotra', role: 'Finance', action: 'Initiated vendor payout', target: 'Spice Route — ₹12,800', time: '14 Aug · 10:00 AM' },
+    { id: 'AL004', admin: 'Arjun Mehta', role: 'Super Admin', action: 'Updated admin role', target: 'Sahil Khan → Operations', time: '13 Aug · 06:30 PM' },
+    { id: 'AL005', admin: 'Riya Kapoor', role: 'Support', action: 'Resolved complaint', target: 'CMP-2025-089', time: '13 Aug · 04:15 PM' }
+  ],
+  
+  complaints: [
+    { id: 'CMP-089', cust: 'Rohit Verma', vendor: 'Spice Route', rider: 'Amit Verma', order: 'ORD12298', type: 'Refund', priority: 'High', status: 'in_progress', subject: 'Refund not received for 4 days', assigned: 'Riya Kapoor', created: '12 Aug', msgs: 6, resolution: 'Pending verification with bank.' },
+    { id: 'CMP-088', cust: 'Sneha Kapoor', vendor: 'Pasta Lane', rider: '—', order: 'ORD12330', type: 'Food Quality', priority: 'Medium', status: 'open', subject: 'Pizza was cold on delivery', assigned: 'Riya Kapoor', created: '13 Aug', msgs: 3, resolution: '' },
+    { id: 'CMP-087', cust: 'Aman Joshi', vendor: 'Home Bites Kitchen', rider: 'Rajesh Kumar', order: 'ORD12276', type: 'Late Delivery', priority: 'High', status: 'open', subject: 'Order delivered 1 hour late', assigned: '—', created: '13 Aug', msgs: 2, resolution: '' },
+    { id: 'CMP-086', cust: 'Pooja Bhatt', vendor: 'Tandoor Express', rider: 'Priya Singh', order: 'ORD12254', type: 'Wrong Order', priority: 'Medium', status: 'resolved', subject: 'Received wrong items in order', assigned: 'Riya Kapoor', created: '10 Aug', msgs: 8, resolution: 'Refund processed and apology sent.' },
+    { id: 'CMP-084', cust: 'Neha Singh', vendor: 'Biryani House', rider: 'Sanjay Gupta', order: 'ORD12198', type: 'Rider Behaviour', priority: 'High', status: 'open', subject: 'Rider was rude and abusive', assigned: '—', created: '14 Aug', msgs: 1, resolution: '' }
+  ],
+  
+  notifications: [
+    { id: 1, title: 'New vendor verification pending', desc: 'Home Bites Kitchen submitted 4 documents', time: '2 min ago', read: false },
+    { id: 2, title: 'Order #ORD12345 delayed', desc: 'Rider pickup delayed by 15 min', time: '8 min ago', read: false },
+    { id: 3, title: 'Refund requested', desc: 'Customer requested ₹400 refund for ORD12298', time: '20 min ago', read: false },
+    { id: 4, title: 'Weekly report ready', desc: 'Sales report for Aug week 2 is ready', time: '3 hr ago', read: true }
+  ]
+};
+
+// ==========================================
+// APP STATE & HELPERS
+// ==========================================
+const state = {
+  view: 'dashboard',
+  filters: {
+    vendors: 'all', riders: 'all', food: 'all', orders: 'all',
+    complaints: 'all', txn: 'all', audit: '', search: ''
+  }
+};
+
+const STATUS_FLOW = ['order_placed', 'payment', 'vendor_accepted', 'preparing', 'ready', 'rider_assigned', 'picked_up', 'on_the_way', 'delivered'];
+const STATUS_LABELS = {
+  order_placed: 'Order Placed', payment: 'Payment Confirmed', vendor_accepted: 'Vendor Accepted',
+  preparing: 'Preparing Food', ready: 'Ready for Pickup', rider_assigned: 'Rider Assigned',
+  picked_up: 'Picked Up', on_the_way: 'On the Way', delivered: 'Delivered', delayed: 'Delayed'
+};
+
+const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const fmtINRk = (n) => '₹' + (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n);
+
+const App = {
+  init() {
+    this.bindNav();
+    this.bindSearch();
+    this.bindNotif();
+    this.render();
+    this.updateBadges();
+  },
+  
+  bindNav() {
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        state.view = item.dataset.view;
+        this.render();
+      });
+    });
+  },
+  
+  bindSearch() {
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      state.filters.search = e.target.value.toLowerCase();
+      this.render();
+    });
+  },
+  
+  bindNotif() {
+    document.getElementById('notif-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleNotifPanel();
+    });
+    document.addEventListener('click', () => {
+      const p = document.getElementById('notif-panel');
+      if (p) p.remove();
+    });
+  },
+  
+  toggleNotifPanel() {
+    const existing = document.getElementById('notif-panel');
+    if (existing) { existing.remove(); return; }
+    
+    const panel = document.createElement('div');
+    panel.id = 'notif-panel';
+    panel.style.cssText = 'position: absolute; top: 70px; right: 24px; width: 320px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); z-index: 50; overflow: hidden;';
+    
+    panel.innerHTML = `
+      <div style="padding: 12px 16px; border-bottom: 1.5px dashed var(--ink); display: flex; justify-content: space-between; align-items: center;">
+        <span class="card-title">Notifications</span>
+        <button class="btn btn-xs" onclick="App.markAllRead()">Mark all read</button>
+      </div>
+      <div style="max-height: 300px; overflow-y: auto;">
+        ${DB.notifications.map(n => `
+          <div onclick="App.readNotif(${n.id})" style="padding: 12px 16px; border-bottom: 1px dashed rgba(0,0,0,0.1); cursor: pointer; ${n.read ? '' : 'background: var(--yellow-tint);'}">
+            <div style="display: flex; align-items: start; gap: 8px;">
+              ${!n.read ? '<div style="width: 8px; height: 8px; background: var(--yellow); border: 1px solid var(--ink); border-radius: 50%; margin-top: 4px; flex-shrink: 0;"></div>' : '<div style="width: 8px; flex-shrink: 0;"></div>'}
+              <div>
+                <div style="font-weight: 700; font-size: 13px;">${n.title}</div>
+                <div style="font-size: 12px; color: var(--ink-soft); margin-top: 2px;">${n.desc}</div>
+                <div style="font-size: 10px; color: var(--ink-faint); margin-top: 4px; font-weight: 500;">${n.time}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    
+    document.body.appendChild(panel);
+  },
+  
+  readNotif(id) {
+    const n = DB.notifications.find(x => x.id === id);
+    if (n) n.read = true;
+    this.toggleNotifPanel();
+    this.updateNotifDot();
+    this.toast('Notification marked as read');
+  },
+  
+  markAllRead() {
+    DB.notifications.forEach(n => n.read = true);
+    this.toggleNotifPanel();
+    this.updateNotifDot();
+    this.toast('All notifications marked as read', 'success');
+  },
+  
+  updateNotifDot() {
+    const unread = DB.notifications.filter(n => !n.read).length;
+    const dot = document.getElementById('notif-dot');
+    if (unread > 0) {
+      dot.style.display = 'flex';
+      dot.textContent = unread;
+    } else {
+      dot.style.display = 'none';
+    }
+  },
+  
+  updateBadges() {
+    document.getElementById('badge-vendors').textContent = DB.vendors.filter(v => v.status === 'pending').length;
+    document.getElementById('badge-riders').textContent = DB.riders.filter(r => r.status === 'pending').length;
+    document.getElementById('badge-food').textContent = DB.foods.filter(f => f.status === 'pending').length;
+    document.getElementById('badge-orders').textContent = DB.orders.length;
+    document.getElementById('badge-live').textContent = DB.deliveries.length;
+    document.getElementById('badge-support').textContent = DB.complaints.filter(c => c.status !== 'resolved').length;
+    this.updateNotifDot();
+  },
+  
+  render() {
+    const content = document.getElementById('content');
+    const titles = {
+      'dashboard': ['Dashboard', 'Welcome back, Arjun — here’s what needs your attention today'],
+      'analytics': ['Analytics', 'Deep dive into platform performance'],
+      'vendors': ['Vendor Verification', 'Review and verify new vendor applications'],
+      'riders': ['Rider Verification', 'Review rider documents and onboarding'],
+      'food': ['Food & Menu Management', 'Approve, edit and manage food catalogue'],
+      'orders': ['Detailed Orders', 'Complete order lifecycle and timeline'],
+      'live-delivery': ['Live Delivery', 'Real-time delivery tracking and rider status'],
+      'regional': ['Regional & Cultural Content', 'Regions, food stories and seasonal collections'],
+      'support': ['Support & Complaints', 'Customer complaints and resolution workflow'],
+      'finance': ['Finance', 'Payments, payouts, commissions and settlements'],
+      'reports': ['Reports', 'Generated insights across business segments'],
+      'admins': ['Admin Management', 'Roles, permissions and admin access'],
+      'audit': ['Audit Logs', 'Every action performed across the admin panel']
+    };
+    
+    document.getElementById('page-title').textContent = titles[state.view][0];
+    document.getElementById('page-sub').textContent = titles[state.view][1];
+    
+    content.innerHTML = this.views[state.view]();
+    
+    if (state.view === 'dashboard') this.initDashboardCharts();
+    if (state.view === 'analytics') this.initAnalyticsCharts();
+    if (state.view === 'finance') this.initFinanceChart();
+    if (state.view === 'reports') this.initReportsChart();
+  },
+  
+  toast(msg, type = '') {
+    const root = document.getElementById('toast-root');
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.innerHTML = `<div style="flex: 1; font-size: 13px;">${msg}</div><button onclick="this.parentElement.remove()" style="border: none; background: none; cursor: pointer; font-size: 16px;">×</button>`;
+    root.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+  },
+  
+  logAction(action, target) {
+    DB.auditLogs.unshift({
+      id: 'AL' + String(DB.auditLogs.length + 1).padStart(3, '0'),
+      admin: 'Arjun Mehta', role: 'Super Admin', action, target,
+      time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    });
+  },
+  
+  openModal(html) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this) App.closeModal()"><div class="modal-card">${html}</div></div>`;
+    document.body.style.overflow = 'hidden';
+  },
+  
+  openConfirmModal(title, message, actionText, actionCode, type = 'primary') {
+    this.openModal(`
+      <div class="modal-head">
+        <div class="card-title">${title}</div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: var(--ink-soft); line-height: 1.5;">${message}</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="App.closeModal()">Cancel</button>
+        <button class="btn btn-${type}" onclick="${actionCode}; App.closeModal();">${actionText}</button>
+      </div>
+    `);
+  },
+  
+  closeModal() {
+    document.getElementById('modal-root').innerHTML = '';
+    document.body.style.overflow = '';
+  },
+  
+  setFilter(key, val) {
+    state.filters[key] = val;
+    this.render();
+  },
+  
+  // ==========================================
+  // VIEWS
+  // ==========================================
+  views: {
+    dashboard: () => `
+      <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 md:col-span-4 wf-box p-4" style="border-color: var(--danger); border-style: solid;">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title" style="color: var(--danger);">Needs Attention</div>
+            <span class="badge b-delayed">URGENT</span>
+          </div>
+          <div class="flex flex-col gap-3">
+            <div onclick="App.navigate('vendors')" class="cursor-pointer p-2 hover:bg-yellow-50 rounded flex justify-between items-center">
+              <span>Pending Vendor Approvals</span>
+              <b>${DB.vendors.filter(v => v.status === 'pending').length}</b>
+            </div>
+            <div onclick="App.navigate('riders')" class="cursor-pointer p-2 hover:bg-yellow-50 rounded flex justify-between items-center">
+              <span>Pending Rider Approvals</span>
+              <b>${DB.riders.filter(r => r.status === 'pending').length}</b>
+            </div>
+            <div onclick="App.navigate('support')" class="cursor-pointer p-2 hover:bg-yellow-50 rounded flex justify-between items-center">
+              <span>Open Complaints</span>
+              <b>${DB.complaints.filter(c => c.status !== 'resolved').length}</b>
+            </div>
+            <div onclick="App.navigate('live-delivery')" class="cursor-pointer p-2 hover:bg-yellow-50 rounded flex justify-between items-center">
+              <span>Delayed Deliveries</span>
+              <b>${DB.deliveries.filter(d => d.status === 'delayed').length}</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-8 grid grid-cols-2 gap-4">
+          <div class="stat-card featured">
+            <span class="wf-label">Total Orders</span>
+            <div class="stat-val">${DB.stats.totalOrders.toLocaleString('en-IN')}</div>
+            <div class="text-xs mt-2 font-bold" style="color: var(--success)">▲ 12.4% vs last week</div>
+          </div>
+          <div class="stat-card">
+            <span class="wf-label">Total Revenue</span>
+            <div class="stat-val">${fmtINRk(DB.stats.totalRevenue)}</div>
+            <div class="text-xs mt-2 font-bold" style="color: var(--success)">▲ 8.7% vs last week</div>
+          </div>
+          <div class="stat-card">
+            <span class="wf-label">Active Vendors</span>
+            <div class="stat-val">${DB.stats.activeVendors}</div>
+            <div class="text-xs mt-2 font-bold" style="color: var(--success)">▲ 3 new this week</div>
+          </div>
+          <div class="stat-card">
+            <span class="wf-label">Active Riders</span>
+            <div class="stat-val">${DB.stats.activeRiders}</div>
+            <div class="text-xs mt-2 font-bold" style="color: var(--danger)">▼ 2 suspended</div>
+          </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-8 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <div class="card-title">Revenue Overview</div>
+              <span class="wf-label">last 7 days · ₹ in thousands</span>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-sm btn-primary">7D</button>
+              <button class="btn btn-sm">30D</button>
+              <button class="btn btn-sm">90D</button>
+            </div>
+          </div>
+          <div style="height: 240px;"><canvas id="revChart"></canvas></div>
+        </div>
+
+        <div class="col-span-12 md:col-span-4 wf-box p-4">
+          <div class="card-title mb-4">Orders Overview</div>
+          <div style="height: 180px; position: relative;"><canvas id="ordChart"></canvas></div>
+          <div class="mt-4 flex flex-col gap-2 text-xs">
+            <div class="flex justify-between"><span class="flex items-center gap-2"><span style="width:10px;height:10px;background:var(--yellow);border:1px solid var(--ink);border-radius:2px;"></span> Delivered</span><b>68%</b></div>
+            <div class="flex justify-between"><span class="flex items-center gap-2"><span style="width:10px;height:10px;background:var(--info-soft);border:1px solid var(--ink);border-radius:2px;"></span> In Progress</span><b>22%</b></div>
+            <div class="flex justify-between"><span class="flex items-center gap-2"><span style="width:10px;height:10px;background:var(--danger-soft);border:1px solid var(--ink);border-radius:2px;"></span> Cancelled</span><b>6%</b></div>
+            <div class="flex justify-between"><span class="flex items-center gap-2"><span style="width:10px;height:10px;background:#F0EFE9;border:1px solid var(--ink);border-radius:2px;"></span> Delayed</span><b>4%</b></div>
+          </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-7 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <div class="card-title">Recent Orders</div>
+              <span class="wf-label">latest activity from across the platform</span>
+            </div>
+            <button class="btn btn-sm" onclick="App.navigate('orders')">View all →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Vendor</th><th>Total</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                ${DB.orders.slice(0, 5).map(o => `
+                  <tr>
+                    <td style="font-weight: 700;">${o.id}</td>
+                    <td>${o.customer}</td>
+                    <td>${o.vendor}</td>
+                    <td>${fmtINR(o.total)}</td>
+                    <td><span class="badge b-${o.status}">${STATUS_LABELS[o.status] || o.status}</span></td>
+                    <td><button class="btn btn-xs" onclick="App.openOrderModal('${o.id}')">View</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-5 wf-box p-4">
+          <div class="card-title mb-4">Top Performing Vendors</div>
+          <div class="flex flex-col gap-2">
+            ${DB.vendors.filter(v => v.status === 'approved').sort((a,b) => b.orders - a.orders).slice(0, 5).map((v, i) => `
+              <div class="flex items-center gap-3 p-2" style="border: 1px dashed var(--ink-faint); border-radius: 8px;">
+                <div style="width: 28px; height: 28px; background: ${i === 0 ? 'var(--yellow)' : 'var(--bg)'}; border: 1.5px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;">${i + 1}</div>
+                <div class="flex-1">
+                  <div class="font-bold text-sm">${v.name}</div>
+                  <div class="text-xs text-gray-500">${v.city} · ${v.cuisine}</div>
+                </div>
+                <div class="text-right">
+                  <div class="stat-val" style="font-size: 20px;">${v.orders}</div>
+                  <div class="text-xs text-gray-500">orders</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    
+    vendors: () => {
+      const list = DB.vendors.filter(v => 
+        (state.filters.vendors === 'all' || v.status === state.filters.vendors) &&
+        (v.name.toLowerCase().includes(state.filters.search) || v.owner.toLowerCase().includes(state.filters.search) || v.id.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="wf-box p-4">
+          <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+            <div>
+              <div class="card-title">Vendor Verification Queue</div>
+              <span class="wf-label">${list.length} vendors</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              ${['all', 'pending', 'approved', 'changes_requested', 'rejected'].map(s => `<button class="btn btn-sm ${state.filters.vendors === s ? 'btn-primary' : ''}" onclick="App.setFilter('vendors', '${s}')">${s.replace('_', ' ')}</button>`).join('')}
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Vendor</th><th>Owner</th><th>City</th><th>Orders</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${list.map(v => `
+                  <tr>
+                    <td style="font-weight: 600;">${v.id}</td>
+                    <td class="font-bold">${v.name}</td>
+                    <td>${v.owner}</td>
+                    <td>${v.city}</td>
+                    <td>${v.orders}</td>
+                    <td><span class="badge b-${v.status === 'changes_requested' ? 'pending' : v.status}">${v.status.replace('_', ' ')}</span></td>
+                    <td style="white-space: nowrap;">
+                      <button class="btn btn-xs" onclick="App.openVendorModal('${v.id}')">View Details</button>
+                      ${v.status === 'pending' || v.status === 'changes_requested' ? `
+                        <button class="btn btn-xs btn-success" onclick="App.openConfirmModal('Approve Vendor', 'Are you sure you want to approve ${v.name}? This will make them visible to customers.', 'Approve Vendor', \"App.vendorAction('${v.id}', 'approved')\", 'success')">Approve</button>
+                        <button class="btn btn-xs btn-danger" onclick="App.openConfirmModal('Reject Vendor', 'Are you sure you want to reject ${v.name}? They will need to re-apply.', 'Reject Vendor', \"App.vendorAction('${v.id}', 'rejected')\", 'danger')">Reject</button>
+                      ` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+    
+    riders: () => {
+      const list = DB.riders.filter(r => 
+        (state.filters.riders === 'all' || r.status === state.filters.riders) &&
+        (r.name.toLowerCase().includes(state.filters.search) || r.phone.includes(state.filters.search) || r.id.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="wf-box p-4">
+          <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+            <div>
+              <div class="card-title">Rider Verification Queue</div>
+              <span class="wf-label">${list.length} riders</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              ${['all', 'pending', 'verified', 'suspended'].map(s => `<button class="btn btn-sm ${state.filters.riders === s ? 'btn-primary' : ''}" onclick="App.setFilter('riders', '${s}')">${s}</button>`).join('')}
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Rider</th><th>Phone</th><th>Vehicle</th><th>License</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${list.map(r => `
+                  <tr>
+                    <td style="font-weight: 600;">${r.id}</td>
+                    <td class="font-bold">${r.name}</td>
+                    <td class="text-xs">${r.phone}</td>
+                    <td>${r.vehicle}<div class="text-xs text-gray-500">${r.regNo}</div></td>
+                    <td class="text-xs">${r.license}</td>
+                    <td><span class="badge b-${r.status}">${r.status}</span></td>
+                    <td style="white-space: nowrap;">
+                      <button class="btn btn-xs" onclick="App.openRiderModal('${r.id}')">View Details</button>
+                      ${r.status === 'pending' ? `<button class="btn btn-xs btn-success" onclick="App.openConfirmModal('Verify Rider', 'Are you sure you want to verify ${r.name}?', 'Verify Rider', \"App.riderAction('${r.id}', 'verified')\", 'success')">Verify</button>` : ''}
+                      ${r.status !== 'suspended' ? `<button class="btn btn-xs btn-danger" onclick="App.openConfirmModal('Suspend Rider', 'Are you sure you want to suspend ${r.name}? They will not be able to accept new deliveries.', 'Suspend Rider', \"App.riderAction('${r.id}', 'suspended')\", 'danger')">Suspend</button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+    
+    food: () => {
+      const list = DB.foods.filter(f => 
+        (state.filters.food === 'all' || f.status === state.filters.food) &&
+        (f.name.toLowerCase().includes(state.filters.search) || f.vendor.toLowerCase().includes(state.filters.search) || f.id.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="wf-box p-4">
+          <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+            <div>
+              <div class="card-title">Food & Menu Management</div>
+              <span class="wf-label">${list.length} items</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              ${['all', 'approved', 'pending'].map(s => `<button class="btn btn-sm ${state.filters.food === s ? 'btn-primary' : ''}" onclick="App.setFilter('food', '${s}')">${s}</button>`).join('')}
+              <button class="btn btn-sm btn-primary" onclick="App.openFoodModal()">+ Add Food</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Food</th><th>Vendor</th><th>Category</th><th>Price</th><th>Available</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${list.map(f => `
+                  <tr>
+                    <td style="font-weight: 600;">${f.id}</td>
+                    <td class="font-bold">${f.name}</td>
+                    <td>${f.vendor}</td>
+                    <td>${f.category}</td>
+                    <td>${fmtINR(f.price)}</td>
+                    <td><button class="btn btn-xs ${f.available ? 'btn-success' : 'btn-danger'}" onclick="App.toggleFoodAvail('${f.id}')">${f.available ? 'YES' : 'NO'}</button></td>
+                    <td><span class="badge b-${f.status}">${f.status}</span></td>
+                    <td style="white-space: nowrap;">
+                      <button class="btn btn-xs" onclick="App.openFoodModal('${f.id}')">Edit</button>
+                      ${f.status === 'pending' ? `<button class="btn btn-xs btn-success" onclick="App.foodAction('${f.id}', 'approved')">Approve</button>` : ''}
+                      <button class="btn btn-xs btn-danger" onclick="App.openConfirmModal('Remove Food', 'Are you sure you want to remove ${f.name} from the catalogue?', 'Remove', \"App.foodAction('${f.id}', 'removed')\", 'danger')">Remove</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+    
+    orders: () => {
+      const list = DB.orders.filter(o => 
+        (state.filters.orders === 'all' || o.status === state.filters.orders) &&
+        (o.id.toLowerCase().includes(state.filters.search) || o.customer.toLowerCase().includes(state.filters.search) || o.vendor.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="wf-box p-4">
+          <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+            <div>
+              <div class="card-title">All Orders</div>
+              <span class="wf-label">${list.length} orders</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              ${['all', 'preparing', 'ready', 'on_the_way', 'delivered', 'delayed'].map(s => `<button class="btn btn-sm ${state.filters.orders === s ? 'btn-primary' : ''}" onclick="App.setFilter('orders', '${s}')">${s.replace('_', ' ')}</button>`).join('')}
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th>Order</th><th>Customer</th><th>Vendor</th><th>Rider</th><th>Total</th><th>Status</th><th>Time</th><th></th></tr></thead>
+              <tbody>
+                ${list.map(o => `
+                  <tr>
+                    <td style="font-weight: 700;">${o.id}</td>
+                    <td>${o.customer}</td>
+                    <td>${o.vendor}</td>
+                    <td>${o.rider}</td>
+                    <td>${fmtINR(o.total)}</td>
+                    <td><span class="badge b-${o.status}">${STATUS_LABELS[o.status] || o.status}</span></td>
+                    <td class="text-xs text-gray-500">${o.time}</td>
+                    <td><button class="btn btn-xs" onclick="App.openOrderModal('${o.id}')">View Timeline</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+    
+    'live-delivery': () => `
+      <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 md:col-span-8 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title">Active Delivery Map</div>
+            <span class="badge b-active">LIVE</span>
+          </div>
+          <div style="height: 300px; background: var(--bg); border: 1.5px dashed var(--ink); border-radius: 12px; position: relative; background-image: radial-gradient(var(--ink-faint) 1px, transparent 1px); background-size: 12px 12px;">
+            ${DB.deliveries.map((d, i) => {
+              const pos = [['30%', '25%'], ['55%', '60%'], ['70%', '35%'], ['40%', '70%'], ['25%', '50%']][i] || ['50%', '50%'];
+              const color = d.status === 'delayed' ? 'var(--danger)' : 'var(--yellow)';
+              return `<div style="position: absolute; top: ${pos[0]}; left: ${pos[1]}; transform: translate(-50%, -50%); text-align: center;">
+                <div style="width: 14px; height: 14px; background: ${color}; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 4px ${color}33;"></div>
+                <div style="font-size: 9px; background: var(--paper); padding: 1px 4px; border: 1px solid var(--ink-faint); border-radius: 3px; margin-top: 2px; font-weight: 600;">${d.order.slice(-3)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="col-span-12 md:col-span-4 wf-box p-4">
+          <div class="card-title mb-4">Delivery Queue</div>
+          <div class="flex flex-col gap-3" style="max-height: 300px; overflow-y: auto;">
+            ${DB.deliveries.map(d => `
+              <div style="padding: 10px; border: 1px dashed var(--ink); border-radius: 8px; background: ${d.status === 'delayed' ? 'var(--danger-soft)' : 'var(--paper)'};">
+                <div class="flex justify-between items-start mb-2">
+                  <div>
+                    <b style="font-size: 14px;">${d.order}</b>
+                    <div class="text-xs text-gray-500">${d.rider} · ${d.distance}</div>
+                  </div>
+                  <span class="badge b-${d.status}">${d.status.replace('_', ' ')}</span>
+                </div>
+                <div class="text-xs"><b>Pickup:</b> ${d.pickup}</div>
+                <div class="text-xs"><b>Drop:</b> ${d.drop}</div>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-xs">ETA: ${d.eta}</span>
+                  <div class="flex gap-1">
+                    ${d.status === 'rider_assigned' ? `<button class="btn btn-xs btn-primary" onclick="App.advanceDelivery('${d.id}', 'picked_up')">Pick Up</button>` : ''}
+                    ${d.status === 'picked_up' ? `<button class="btn btn-xs btn-primary" onclick="App.advanceDelivery('${d.id}', 'on_the_way')">On Way</button>` : ''}
+                    ${d.status === 'on_the_way' ? `<button class="btn btn-xs btn-success" onclick="App.advanceDelivery('${d.id}', 'delivered')">Deliver</button>` : ''}
+                    ${d.status === 'delayed' ? `<button class="btn btn-xs btn-danger" onclick="App.advanceDelivery('${d.id}', 'on_the_way')">Resume</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    
+    regional: () => `
+      <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title">Regions</div>
+            <button class="btn btn-sm btn-primary">+ Add Region</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            ${DB.regions.map(r => `
+              <div onclick="App.toast('Opened region: ${r.name}')" style="padding: 12px; border: 1.5px dashed var(--ink); border-radius: 10px; cursor: pointer; background: var(--paper); transition: 0.15s;" onmouseover="this.style.background='var(--yellow-tint)'" onmouseout="this.style.background='var(--paper)'">
+                <div class="flex justify-between items-start">
+                  <div class="card-title">${r.name}</div>
+                  <span class="badge b-neutral">${r.id}</span>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">${r.vendors} vendors · ${r.foods} foods</div>
+                <div class="text-xs mt-2"><b>Signature:</b> ${r.signature}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="col-span-12 md:col-span-7 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title">Food Stories & Cook Stories</div>
+            <button class="btn btn-sm btn-primary" onclick="App.toast('New story editor opens')">+ New Story</button>
+          </div>
+          <div class="flex flex-col gap-3">
+            ${DB.stories.filter(s => s.type !== 'Festival' && s.type !== 'Collection').map(s => `
+              <div style="padding: 12px; border: 1px dashed var(--ink); border-radius: 10px;">
+                <div class="flex justify-between">
+                  <div class="flex-1">
+                    <div class="flex gap-2 items-center">
+                      <span class="badge b-info">${s.type}</span>
+                      <b style="font-size: 14px;">${s.title}</b>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-2">${s.author} · ${s.region} · ${s.date}</div>
+                  </div>
+                  <div class="flex flex-col items-end gap-2">
+                    <span class="badge b-${s.status === 'published' ? 'success' : 'pending'}">${s.status}</span>
+                    <button class="btn btn-xs">Edit</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="col-span-12 md:col-span-5 wf-box p-4">
+          <div class="card-title mb-4">Festival & Seasonal Food</div>
+          <div class="flex flex-col gap-3">
+            ${DB.stories.filter(s => s.type === 'Festival').map(s => `
+              <div style="padding: 12px; border: 1px dashed var(--ink); border-radius: 10px;">
+                <div class="flex justify-between">
+                  <span class="badge b-info">${s.type}</span>
+                  <span class="badge b-${s.status === 'scheduled' ? 'info' : 'success'}">${s.status}</span>
+                </div>
+                <b style="font-size: 14px; display: block; margin-top: 8px;">${s.title}</b>
+                <div class="text-xs text-gray-500 mt-1">${s.region} · goes live ${s.date}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="col-span-12 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title">Featured Collections</div>
+            <button class="btn btn-sm btn-primary">+ New Collection</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${DB.stories.filter(s => s.type === 'Collection').map(s => `
+              <div style="padding: 12px; border: 1.5px dashed var(--ink); border-radius: 10px; background: var(--yellow-tint);">
+                <span class="badge b-pending">FEATURED</span>
+                <b style="font-size: 14px; display: block; margin-top: 8px;">${s.title}</b>
+                <div class="text-xs text-gray-500 mt-1">${s.region} · ${s.date}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    
+    support: () => {
+      const list = DB.complaints.filter(c => 
+        (state.filters.complaints === 'all' || c.status === state.filters.complaints) &&
+        (c.id.toLowerCase().includes(state.filters.search) || c.cust.toLowerCase().includes(state.filters.search) || c.subject.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="stat-card"><span class="wf-label">Open</span><div class="stat-val">${DB.complaints.filter(c => c.status === 'open').length}</div></div>
+            <div class="stat-card"><span class="wf-label">In Progress</span><div class="stat-val">${DB.complaints.filter(c => c.status === 'in_progress').length}</div></div>
+            <div class="stat-card"><span class="wf-label">Resolved</span><div class="stat-val">${DB.complaints.filter(c => c.status === 'resolved').length}</div></div>
+            <div class="stat-card"><span class="wf-label">High Priority</span><div class="stat-val" style="color: var(--danger)">${DB.complaints.filter(c => c.priority === 'High').length}</div></div>
+          </div>
+          <div class="col-span-12 wf-box p-4">
+            <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+              <div class="card-title">Complaints Queue</div>
+              <div class="flex gap-2 flex-wrap">
+                ${['all', 'open', 'in_progress', 'resolved'].map(s => `<button class="btn btn-sm ${state.filters.complaints === s ? 'btn-primary' : ''}" onclick="App.setFilter('complaints', '${s}')">${s.replace('_', ' ')}</button>`).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="tbl">
+                <thead><tr><th>ID</th><th>Customer</th><th>Type</th><th>Subject</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${list.map(c => `
+                    <tr>
+                      <td style="font-weight: 600;">${c.id}</td>
+                      <td class="font-bold">${c.cust}</td>
+                      <td>${c.type}</td>
+                      <td>${c.subject}</td>
+                      <td><span class="badge b-${c.priority === 'High' ? 'delayed' : 'pending'}">${c.priority}</span></td>
+                      <td><span class="badge b-${c.status}">${c.status.replace('_', ' ')}</span></td>
+                      <td style="white-space: nowrap;">
+                        <button class="btn btn-xs" onclick="App.openComplaintModal('${c.id}')">View Details</button>
+                        ${c.status === 'open' ? `<button class="btn btn-xs btn-primary" onclick="App.complaintAction('${c.id}', 'in_progress')">Start</button>` : ''}
+                        ${c.status === 'in_progress' ? `<button class="btn btn-xs btn-success" onclick="App.complaintAction('${c.id}', 'resolved')">Resolve</button>` : ''}
+                        ${c.status === 'resolved' ? `<button class="btn btn-xs btn-danger" onclick="App.complaintAction('${c.id}', 'in_progress')">Reopen</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    
+    finance: () => {
+      const list = DB.transactions.filter(t => 
+        (state.filters.txn === 'all' || t.type === state.filters.txn) &&
+        (t.id.toLowerCase().includes(state.filters.search) || t.party.toLowerCase().includes(state.filters.search) || t.ref.toLowerCase().includes(state.filters.search))
+      );
+      return `
+        <div class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 md:col-span-3 stat-card featured"><span class="wf-label">Total Revenue</span><div class="stat-val">${fmtINRk(DB.stats.totalRevenue)}</div></div>
+          <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Commission Earned</span><div class="stat-val">${fmtINRk(DB.transactions.reduce((a,b) => a + (b.commission || 0), 0))}</div></div>
+          <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Pending Payouts</span><div class="stat-val">${fmtINRk(DB.transactions.filter(t => t.status === 'pending').reduce((a,b) => a + b.amount, 0))}</div></div>
+          <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Refunds Issued</span><div class="stat-val" style="color: var(--danger)">${fmtINRk(Math.abs(DB.transactions.filter(t => t.type === 'Refund').reduce((a,b) => a + b.amount, 0)))}</div></div>
+          
+          <div class="col-span-12 wf-box p-4">
+            <div class="card-title mb-4">Finance Flow — last 6 months</div>
+            <div style="height: 240px;"><canvas id="finChart"></canvas></div>
+          </div>
+          
+          <div class="col-span-12 wf-box p-4">
+            <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+              <div class="card-title">Transactions</div>
+              <div class="flex gap-2 flex-wrap">
+                ${['all', 'Customer Payment', 'Vendor Payout', 'Rider Earning', 'Refund'].map(s => `<button class="btn btn-sm ${state.filters.txn === s ? 'btn-primary' : ''}" onclick="App.setFilter('txn', '${s}')">${s}</button>`).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="tbl">
+                <thead><tr><th>Txn ID</th><th>Type</th><th>Reference</th><th>Party</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${list.map(t => `
+                    <tr>
+                      <td style="font-weight: 600;">${t.id}</td>
+                      <td>${t.type}</td>
+                      <td class="text-xs">${t.ref}</td>
+                      <td>${t.party}</td>
+                      <td style="color: ${t.amount < 0 ? 'var(--danger)' : 'var(--ink)'}; font-weight: 700;">${fmtINR(t.amount)}</td>
+                      <td><span class="badge b-${t.status}">${t.status}</span></td>
+                      <td>${t.status === 'pending' ? `<button class="btn btn-xs btn-primary" onclick="App.openConfirmModal('Settle Transaction', 'Are you sure you want to settle ${fmtINR(t.amount)} to ${t.party}?', 'Settle', \"App.settleTxn('${t.id}')\", 'primary')">Settle</button>` : `<button class="btn btn-xs">View</button>`}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    
+    admins: () => {
+      const roles = ['Super Admin', 'Operations', 'Finance', 'Support', 'Content'];
+      const modules = ['Dashboard', 'Vendors', 'Riders', 'Food', 'Orders', 'Live Delivery', 'Support', 'Finance', 'Admins', 'Audit', 'Reports', 'Analytics'];
+      return `
+        <div class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 md:col-span-7 wf-box p-4">
+            <div class="flex justify-between items-center mb-4">
+              <div class="card-title">Admin Team</div>
+              <button class="btn btn-sm btn-primary" onclick="App.toast('Invite admin flow opens')">+ Invite Admin</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="tbl">
+                <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${DB.admins.map(a => `
+                    <tr>
+                      <td style="font-weight: 600;">${a.id}</td>
+                      <td class="font-bold">${a.name}<div class="text-xs text-gray-500">${a.email}</div></td>
+                      <td><span class="badge b-info">${a.role}</span></td>
+                      <td><span class="badge b-${a.status === 'active' ? 'success' : a.status === 'suspended' ? 'danger' : 'neutral'}">${a.status}</span></td>
+                      <td><button class="btn btn-xs" onclick="App.openAdminModal('${a.id}')">Edit</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="col-span-12 md:col-span-5 wf-box p-4">
+            <div class="card-title mb-4">Admin Roles</div>
+            <div class="flex flex-col gap-2">
+              ${roles.map((r, i) => `
+                <div style="padding: 10px; border: 1px dashed var(--ink); border-radius: 8px; display: flex; align-items: center; gap: 10px;">
+                  <div style="width: 28px; height: 28px; background: ${i === 0 ? 'var(--yellow)' : 'var(--bg)'}; border: 1.5px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;">${i + 1}</div>
+                  <div class="flex-1">
+                    <div class="font-bold text-sm">${r}</div>
+                    <div class="text-xs text-gray-500">${DB.permissions[r].length} modules · ${DB.admins.filter(a => a.role === r).length} admin(s)</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="col-span-12 wf-box p-4">
+            <div class="card-title mb-4">Permission Matrix</div>
+            <div class="overflow-x-auto">
+              <table class="tbl">
+                <thead><tr><th>Module</th>${roles.map(r => `<th style="text-align: center;">${r}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${modules.map(m => `
+                    <tr>
+                      <td class="font-bold">${m}</td>
+                      ${roles.map(r => {
+                        const has = DB.permissions[r].includes(m);
+                        return `<td style="text-align: center; cursor: pointer; color: ${has ? 'var(--success)' : 'var(--ink-faint)'}; font-size: 16px; font-weight: 700;" onclick="App.togglePermission('${r}', '${m}', this)">${has ? '✓' : '—'}</td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    
+    audit: () => `
+      <div class="wf-box p-4">
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <div class="card-title">Audit Logs</div>
+          <input type="text" class="input" placeholder="Filter by admin name..." style="width: 200px;" oninput="App.filterAudit(this.value)">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="tbl" id="audit-table">
+            <thead><tr><th>Log ID</th><th>Admin</th><th>Action</th><th>Target</th><th>Time</th></tr></thead>
+            <tbody>
+              ${DB.auditLogs.map(l => `
+                <tr data-admin="${l.admin.toLowerCase()}">
+                  <td style="font-weight: 600;">${l.id}</td>
+                  <td class="font-bold">${l.admin}<div class="text-xs text-gray-500">${l.role}</div></td>
+                  <td>${l.action}</td>
+                  <td>${l.target}</td>
+                  <td class="text-xs text-gray-500">${l.time}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `,
+    
+    analytics: () => `
+      <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Revenue (MTD)</span><div class="stat-val">${fmtINRk(DB.stats.totalRevenue)}</div></div>
+        <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Orders (MTD)</span><div class="stat-val">${DB.stats.totalOrders}</div></div>
+        <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Customers</span><div class="stat-val">${DB.stats.customers}</div></div>
+        <div class="col-span-12 md:col-span-3 stat-card"><span class="wf-label">Delivery Success</span><div class="stat-val">${DB.stats.deliverySuccess}%</div></div>
+        
+        <div class="col-span-12 md:col-span-8 wf-box p-4">
+          <div class="card-title mb-4">Revenue vs Orders</div>
+          <div style="height: 260px;"><canvas id="aRevChart"></canvas></div>
+        </div>
+        <div class="col-span-12 md:col-span-4 wf-box p-4">
+          <div class="card-title mb-4">Most Ordered Food</div>
+          <div class="flex flex-col gap-3">
+            ${DB.foods.sort((a,b) => b.orders - a.orders).slice(0, 5).map((f, i) => `
+              <div class="flex items-center gap-3">
+                <div style="font-size: 20px; font-weight: 800; width: 20px;">${i + 1}</div>
+                <div class="flex-1">
+                  <div class="font-bold text-sm">${f.name}</div>
+                  <div style="height: 6px; background: var(--bg); border: 1px solid var(--ink-faint); border-radius: 100px; margin-top: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: ${Math.min(100, f.orders / 4.5)}%; background: var(--yellow); border-right: 1px solid var(--ink);"></div>
+                  </div>
+                </div>
+                <div class="font-bold text-sm">${f.orders}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="col-span-12 md:col-span-6 wf-box p-4">
+          <div class="card-title mb-4">Regional Performance</div>
+          <div style="height: 240px;"><canvas id="aRegChart"></canvas></div>
+        </div>
+        <div class="col-span-12 md:col-span-6 wf-box p-4">
+          <div class="card-title mb-4">Growth Trend</div>
+          <div style="height: 240px;"><canvas id="aGrowthChart"></canvas></div>
+        </div>
+      </div>
+    `,
+    
+    reports: () => `
+      <div class="grid grid-cols-12 gap-4">
+        ${[
+          ['Sales', 'Total revenue, order volume, AOV trends', 'sales'],
+          ['Vendor Performance', 'Order counts, ratings, rejection rates', 'vendor'],
+          ['Rider Activity', 'Deliveries, ratings, on-time percentage', 'rider'],
+          ['Customer Insights', 'Repeat rate, retention, cohorts', 'customer'],
+          ['Payments', 'Success rate, refunds, settlement status', 'payments'],
+          ['Complaints', 'Volume, resolution time, by type', 'complaints'],
+          ['Regional Performance', 'State-wise breakdown', 'regional']
+        ].map(([t, d, id]) => `
+          <div class="col-span-12 md:col-span-4 wf-box p-4" style="cursor: pointer;" onclick="App.generateReport('${id}', this)">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <div class="card-title">${t}</div>
+                <span class="wf-label">${d}</span>
+              </div>
+              <span class="badge b-neutral">REPORT</span>
+            </div>
+            <div id="rep-${id}" class="text-sm text-gray-500 mt-4">Click to generate preview →</div>
+          </div>
+        `).join('')}
+        <div class="col-span-12 wf-box p-4">
+          <div class="flex justify-between items-center mb-4">
+            <div class="card-title">Combined Trend</div>
+            <button class="btn btn-sm btn-primary" onclick="App.toast('Report exported · sales_aug_2025.csv', 'success')">Export CSV</button>
+          </div>
+          <div style="height: 280px;"><canvas id="repChart"></canvas></div>
+        </div>
+      </div>
+    `
+  },
+  
+  // ==========================================
+  // CHARTS
+  // ==========================================
+  charts: {},
+  
+  destroyCharts() {
+    Object.values(this.charts).forEach(c => c && c.destroy());
+    this.charts = {};
+  },
+  
+  baseOpts(yTitle = '') {
+    return {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#141414', titleColor: '#FFD60A', bodyColor: '#fff', borderColor: '#141414', borderWidth: 2, padding: 10 } },
+      scales: {
+        x: { grid: { color: 'rgba(20,20,20,0.06)' }, ticks: { color: '#5A5A5A', font: { size: 10, family: 'Inter' } } },
+        y: { grid: { color: 'rgba(20,20,20,0.06)' }, ticks: { color: '#5A5A5A', font: { size: 10, family: 'Inter' } }, title: { display: !!yTitle, text: yTitle, color: '#5A5A5A', font: { size: 11, family: 'Inter' } } }
+      }
+    };
+  },
+  
+  initDashboardCharts() {
+    this.destroyCharts();
+    const ctx1 = document.getElementById('revChart');
+    if (ctx1) {
+      const grad = ctx1.getContext('2d').createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, 'rgba(255,214,10,0.45)');
+      grad.addColorStop(1, 'rgba(255,214,10,0)');
+      this.charts.rev = new Chart(ctx1, {
+        type: 'line',
+        data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ data: [28, 34, 30, 42, 52, 68, 58], borderColor: '#141414', backgroundColor: grad, borderWidth: 2.5, fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#FFD60A', pointBorderColor: '#141414', pointBorderWidth: 1.5 }] },
+        options: this.baseOpts('₹ thousands')
+      });
+    }
+    const ctx2 = document.getElementById('ordChart');
+    if (ctx2) {
+      this.charts.ord = new Chart(ctx2, {
+        type: 'doughnut',
+        data: { labels: ['Delivered', 'In Progress', 'Cancelled', 'Delayed'], datasets: [{ data: [68, 22, 6, 4], backgroundColor: ['#FFD60A', '#DEEAFB', '#FFE3E4', '#F0EFE9'], borderColor: '#141414', borderWidth: 1.5 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+      });
+    }
+  },
+  
+  initAnalyticsCharts() {
+    this.destroyCharts();
+    const a = document.getElementById('aRevChart');
+    if (a) {
+      this.charts.aRev = new Chart(a, {
+        type: 'bar',
+        data: { labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], datasets: [{ type: 'bar', label: 'Revenue (₹k)', data: [180, 210, 195, 232, 268, 295], backgroundColor: '#FFD60A', borderColor: '#141414', borderWidth: 1.5, borderRadius: 6 }, { type: 'line', label: 'Orders', data: [820, 910, 880, 1020, 1180, 1248], borderColor: '#141414', backgroundColor: '#141414', borderWidth: 2, tension: 0.35, pointRadius: 3 }] },
+        options: this.baseOpts()
+      });
+    }
+    const b = document.getElementById('aRegChart');
+    if (b) {
+      this.charts.aReg = new Chart(b, {
+        type: 'bar',
+        data: { labels: ['North', 'South', 'Hyderabad', 'Bengal', 'West'], datasets: [{ data: [312, 268, 189, 142, 198], backgroundColor: ['#FFD60A', '#FFE3E4', '#DEEAFB', '#FFF1A8', '#D8F3E6'], borderColor: '#141414', borderWidth: 1.5, borderRadius: 6 }] },
+        options: { ...this.baseOpts(), indexAxis: 'y' }
+      });
+    }
+    const c = document.getElementById('aGrowthChart');
+    if (c) {
+      this.charts.aGro = new Chart(c, {
+        type: 'line',
+        data: { labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], datasets: [{ label: 'Customers', data: [3200, 3600, 3950, 4400, 4980, 5421], borderColor: '#141414', backgroundColor: '#FFD60A', borderWidth: 2, tension: 0.35 }, { label: 'Vendors', data: [28, 32, 35, 38, 43, 47], borderColor: '#3A7DE6', borderWidth: 2, tension: 0.35 }, { label: 'Riders', data: [58, 64, 70, 76, 82, 89], borderColor: '#1F9D6B', borderWidth: 2, tension: 0.35 }] },
+        options: { ...this.baseOpts(), plugins: { legend: { display: true, position: 'bottom', labels: { color: '#5A5A5A', font: { size: 10, family: 'Inter' }, boxWidth: 10 } } } }
+      });
+    }
+  },
+  
+  initFinanceChart() {
+    this.destroyCharts();
+    const c = document.getElementById('finChart');
+    if (c) {
+      this.charts.fin = new Chart(c, {
+        type: 'bar',
+        data: { labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], datasets: [{ label: 'Customer Payments', data: [180, 210, 195, 232, 268, 295], backgroundColor: '#FFD60A', borderColor: '#141414', borderWidth: 1.5, borderRadius: 4 }, { label: 'Vendor Payouts', data: [140, 165, 150, 180, 210, 230], backgroundColor: '#DEEAFB', borderColor: '#141414', borderWidth: 1.5, borderRadius: 4 }, { label: 'Rider Earnings', data: [35, 40, 38, 46, 52, 58], backgroundColor: '#D8F3E6', borderColor: '#141414', borderWidth: 1.5, borderRadius: 4 }] },
+        options: { ...this.baseOpts('₹ thousands'), plugins: { legend: { display: true, position: 'bottom', labels: { color: '#5A5A5A', font: { size: 10, family: 'Inter' }, boxWidth: 10 } } } }
+      });
+    }
+  },
+  
+  initReportsChart() {
+    this.destroyCharts();
+    const c = document.getElementById('repChart');
+    if (c) {
+      this.charts.rep = new Chart(c, {
+        type: 'line',
+        data: { labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], datasets: [{ label: 'Revenue (₹k)', data: [180, 210, 195, 232, 268, 295], borderColor: '#141414', backgroundColor: 'rgba(255,214,10,0.4)', borderWidth: 2.5, fill: true, tension: 0.35 }, { label: 'Orders', data: [820, 910, 880, 1020, 1180, 1248], borderColor: '#3A7DE6', borderWidth: 2, tension: 0.35, fill: false }, { label: 'Refunds (₹k)', data: [8, 12, 9, 15, 11, 18], borderColor: '#E5484D', borderWidth: 2, tension: 0.35, fill: false }] },
+        options: { ...this.baseOpts(), plugins: { legend: { display: true, position: 'bottom', labels: { color: '#5A5A5A', font: { size: 10, family: 'Inter' }, boxWidth: 10 } } } }
+      });
+    }
+  },
+  
+  // ==========================================
+  // ACTIONS & MODALS
+  // ==========================================
+  navigate(view) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+    state.view = view;
+    this.render();
+  },
+  
+  vendorAction(id, status) {
+    const v = DB.vendors.find(x => x.id === id);
+    if (!v) return;
+    v.status = status;
+    this.toast(`${v.name} marked as ${status}`, status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warn');
+    this.logAction(`${status === 'approved' ? 'Approved vendor' : status === 'rejected' ? 'Rejected vendor' : 'Requested changes for vendor'} ${v.name} (${v.id})`);
+    this.updateBadges();
+    this.render();
+  },
+  
+  openVendorModal(id) {
+    const v = DB.vendors.find(x => x.id === id);
+    if (!v) return;
+    this.openModal(`
+      <div class="modal-head">
+        <div>
+          <div class="card-title">${v.name}</div>
+          <span class="wf-label">${v.id} · applied ${v.applied}</span>
+        </div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><span class="wf-label">Owner</span><div class="input" style="background: var(--bg);">${v.owner}</div></div>
+          <div><span class="wf-label">Email</span><div class="input" style="background: var(--bg);">${v.email}</div></div>
+          <div><span class="wf-label">Phone</span><div class="input" style="background: var(--bg);">${v.phone}</div></div>
+          <div><span class="wf-label">City</span><div class="input" style="background: var(--bg);">${v.city}</div></div>
+          <div><span class="wf-label">Cuisine</span><div class="input" style="background: var(--bg);">${v.cuisine}</div></div>
+          <div><span class="wf-label">Rating</span><div class="input" style="background: var(--bg);">${v.rating || 'Not rated yet'}</div></div>
+        </div>
+        <span class="wf-label">Submitted Documents</span>
+        <div class="flex flex-col gap-2">
+          ${v.docs.map(d => `
+            <div class="flex items-center gap-2 p-2" style="border: 1px dashed var(--ink); border-radius: 8px; background: var(--bg);">
+              <div style="width: 32px; height: 32px; background: var(--yellow-tint); border: 1px solid var(--ink); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <div class="flex-1 text-sm font-bold">${d}</div>
+              <button class="btn btn-xs">View</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" onclick="App.openConfirmModal('Reject Vendor', 'Are you sure you want to reject ${v.name}?', 'Reject Vendor', \"App.vendorAction('${v.id}', 'rejected')\", 'danger')">Reject</button>
+        <button class="btn" onclick="App.openConfirmModal('Request Changes', 'Are you sure you want to request changes for ${v.name}?', 'Request Changes', \"App.vendorAction('${v.id}', 'changes_requested')\", 'warn')">Request Changes</button>
+        <button class="btn btn-success" onclick="App.openConfirmModal('Approve Vendor', 'Are you sure you want to approve ${v.name}?', 'Approve Vendor', \"App.vendorAction('${v.id}', 'approved')\", 'success')">Approve Vendor</button>
+      </div>
+    `);
+  },
+  
+  riderAction(id, status) {
+    const r = DB.riders.find(x => x.id === id);
+    if (!r) return;
+    r.status = status;
+    this.toast(`${r.name} ${status}`, status === 'verified' ? 'success' : status === 'suspended' ? 'danger' : '');
+    this.logAction(`${status === 'verified' ? 'Verified rider' : 'Suspended rider'} ${r.name} (${r.id})`);
+    this.updateBadges();
+    this.render();
+  },
+  
+  openRiderModal(id) {
+    const r = DB.riders.find(x => x.id === id);
+    if (!r) return;
+    this.openModal(`
+      <div class="modal-head">
+        <div>
+          <div class="card-title">${r.name}</div>
+          <span class="wf-label">${r.id} · joined ${r.joined}</span>
+        </div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><span class="wf-label">Phone</span><div class="input" style="background: var(--bg);">${r.phone}</div></div>
+          <div><span class="wf-label">City</span><div class="input" style="background: var(--bg);">${r.city}</div></div>
+          <div><span class="wf-label">Vehicle</span><div class="input" style="background: var(--bg);">${r.vehicle}</div></div>
+          <div><span class="wf-label">Registration No.</span><div class="input" style="background: var(--bg);">${r.regNo}</div></div>
+          <div><span class="wf-label">License No.</span><div class="input" style="background: var(--bg);">${r.license}</div></div>
+          <div><span class="wf-label">Deliveries</span><div class="input" style="background: var(--bg);">${r.deliveries}</div></div>
+        </div>
+        <span class="wf-label">Documents</span>
+        <div class="grid grid-cols-2 gap-2">
+          ${['Driving License', 'RC Book', 'Aadhaar Card', 'Insurance'].map(d => `
+            <div class="flex justify-between items-center p-2" style="border: 1px dashed var(--ink); border-radius: 8px; background: var(--bg);">
+              <span class="text-sm font-bold">${d}</span>
+              <button class="btn btn-xs">View</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" onclick="App.openConfirmModal('Suspend Rider', 'Are you sure you want to suspend ${r.name}?', 'Suspend Rider', \"App.riderAction('${r.id}', 'suspended')\", 'danger')">Suspend</button>
+        <button class="btn btn-success" onclick="App.openConfirmModal('Verify Rider', 'Are you sure you want to verify ${r.name}?', 'Verify Rider', \"App.riderAction('${r.id}', 'verified')\", 'success')">Approve Rider</button>
+      </div>
+    `);
+  },
+  
+  foodAction(id, status) {
+    const f = DB.foods.find(x => x.id === id);
+    if (!f) return;
+    if (status === 'removed') {
+      DB.foods = DB.foods.filter(x => x.id !== id);
+      this.toast(`${f.name} removed`, 'danger');
+      this.logAction(`Removed food ${f.name} (${f.id})`);
+    } else {
+      f.status = status;
+      this.toast(`${f.name} ${status}`, status === 'approved' ? 'success' : '');
+      this.logAction(`${status === 'approved' ? 'Approved food' : 'Updated'} ${f.name} (${f.id})`);
+    }
+    this.updateBadges();
+    this.render();
+  },
+  
+  toggleFoodAvail(id) {
+    const f = DB.foods.find(x => x.id === id);
+    if (!f) return;
+    f.available = !f.available;
+    this.toast(`${f.name} marked ${f.available ? 'available' : 'unavailable'}`);
+    this.render();
+  },
+  
+  openFoodModal(id) {
+    const f = id ? DB.foods.find(x => x.id === id) : null;
+    this.openModal(`
+      <div class="modal-head">
+        <div class="card-title">${f ? 'Edit Food' : 'Add New Food'}</div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4">
+          <div style="grid-column: span 2;"><span class="wf-label">Food Name</span><input class="input" id="f-name" value="${f ? f.name : ''}" placeholder="e.g. Hyderabadi Dum Biryani"></div>
+          <div><span class="wf-label">Vendor</span><select class="select" id="f-vendor">${DB.vendors.filter(v => v.status === 'approved').map(v => `<option ${f && f.vendor === v.name ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
+          <div><span class="wf-label">Category</span><select class="select" id="f-cat">${['Main Course', 'Starter', 'Breakfast', 'Dessert'].map(c => `<option ${f && f.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          <div><span class="wf-label">Cuisine</span><select class="select" id="f-cuisine">${['North Indian', 'South Indian', 'Hyderabadi', 'Mughlai', 'Italian', 'Chinese'].map(c => `<option ${f && f.cuisine === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          <div><span class="wf-label">Price (₹)</span><input class="input" id="f-price" type="number" value="${f ? f.price : ''}" placeholder="280"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="App.closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveFood(${f ? `'${f.id}'` : 'null'})">${f ? 'Save Changes' : 'Add Food'}</button>
+      </div>
+    `);
+  },
+  
+  saveFood(id) {
+    const name = document.getElementById('f-name').value.trim();
+    const vendor = document.getElementById('f-vendor').value;
+    const cat = document.getElementById('f-cat').value;
+    const cuisine = document.getElementById('f-cuisine').value;
+    const price = parseInt(document.getElementById('f-price').value) || 0;
+    
+    if (!name || !price) { this.toast('Name and price are required', 'danger'); return; }
+    
+    if (id) {
+      const f = DB.foods.find(x => x.id === id);
+      f.name = name; f.vendor = vendor; f.category = cat; f.cuisine = cuisine; f.price = price;
+      this.toast(`${name} updated`, 'success');
+      this.logAction(`Updated food ${name} (${id})`);
+    } else {
+      const newId = 'F' + String(DB.foods.length + 1).padStart(3, '0');
+      DB.foods.push({ id: newId, name, vendor, category: cat, cuisine, price, available: true, status: 'pending', orders: 0 });
+      this.toast(`${name} added (pending approval)`, 'success');
+      this.logAction(`Added new food ${name} (${newId})`);
+    }
+    
+    this.closeModal();
+    this.updateBadges();
+    this.render();
+  },
+  
+  openOrderModal(id) {
+    const o = DB.orders.find(x => x.id === id);
+    if (!o) return;
+    
+    this.openModal(`
+      <div class="modal-head">
+        <div>
+          <div class="card-title">Order ${o.id}</div>
+          <span class="wf-label">${o.customer} · ${o.time}</span>
+        </div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><span class="wf-label">Customer</span><div class="input" style="background: var(--bg);">${o.customer}</div></div>
+          <div><span class="wf-label">Vendor</span><div class="input" style="background: var(--bg);">${o.vendor}</div></div>
+          <div><span class="wf-label">Rider</span><div class="input" style="background: var(--bg);">${o.rider}</div></div>
+          <div><span class="wf-label">Total</span><div class="input" style="background: var(--bg); font-weight: 700;">${fmtINR(o.total)}</div></div>
+        </div>
+        
+        <span class="wf-label">Delivery Address</span>
+        <div class="input mb-4" style="background: var(--bg);">${o.address}</div>
+        
+        <span class="wf-label">Order Items</span>
+        <div class="flex flex-col gap-2 mb-4">
+          ${o.items.map(item => `
+            <div class="flex justify-between items-center p-2" style="border: 1px dashed var(--ink); border-radius: 8px; background: var(--bg);">
+              <span class="text-sm font-bold">${item.qty}x ${item.name}</span>
+              <span class="text-sm font-bold">${fmtINR(item.price * item.qty)}</span>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div class="card-title mb-4">Order Timeline</div>
+        <div class="timeline">
+          ${STATUS_FLOW.map(s => {
+            const done = o.timeline.includes(s);
+            const isCurrent = o.status === s || (o.status === 'delayed' && s === o.timeline[o.timeline.length - 1]);
+            return `
+              <div class="tl-step ${done ? 'done' : ''} ${isCurrent ? 'current' : ''} ${!done && !isCurrent ? 'pending' : ''}">
+                <div class="tl-title">${STATUS_LABELS[s]}</div>
+                <div class="tl-time">${done ? 'completed · ' + o.time : isCurrent ? 'in progress' : 'pending'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        
+        ${o.status !== 'delivered' ? `
+          <div class="mt-6 flex gap-2">
+            ${STATUS_FLOW.filter(s => !o.timeline.includes(s)).slice(0, 1).map(s => `<button class="btn btn-primary btn-sm" onclick="App.advanceOrder('${o.id}', '${s}')">Mark as ${STATUS_LABELS[s]}</button>`).join('')}
+            ${o.status !== 'delayed' ? `<button class="btn btn-sm" style="color: var(--danger); border-color: var(--danger);" onclick="App.markDelayed('${o.id}')">Mark Delayed</button>` : ''}
+          </div>
+        ` : ''}
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="App.closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="App.toast('Order details sent to ${o.customer}'); App.closeModal();">Notify Customer</button>
+      </div>
+    `);
+  },
+  
+  advanceOrder(id, step) {
+    const o = DB.orders.find(x => x.id === id);
+    if (!o) return;
+    if (!o.timeline.includes(step)) {
+      o.timeline.push(step);
+      o.status = step;
+    }
+    this.toast(`${id} → ${STATUS_LABELS[step]}`, 'success');
+    this.logAction(`Advanced order ${id} to ${STATUS_LABELS[step]}`);
+    this.closeModal();
+    this.render();
+  },
+  
+  markDelayed(id) {
+    const o = DB.orders.find(x => x.id === id);
+    if (!o) return;
+    o.status = 'delayed';
+    this.toast(`${id} flagged as delayed`, 'danger');
+    this.logAction(`Flagged order ${id} as delayed`);
+    this.closeModal();
+    this.render();
+  },
+  
+  advanceDelivery(id, status) {
+    const d = DB.deliveries.find(x => x.id === id);
+    if (!d) return;
+    d.status = status;
+    this.toast(`${d.order} → ${status.replace('_', ' ')}`, 'success');
+    this.logAction(`Delivery ${d.order} marked ${status.replace('_', ' ')}`);
+    if (status === 'delivered') {
+      const o = DB.orders.find(x => x.id === d.order);
+      if (o) { o.status = 'delivered'; if (!o.timeline.includes('delivered')) o.timeline.push('delivered'); }
+      DB.deliveries = DB.deliveries.filter(x => x.id !== id);
+    }
+    this.updateBadges();
+    this.render();
+  },
+  
+  complaintAction(id, status) {
+    const c = DB.complaints.find(x => x.id === id);
+    if (!c) return;
+    c.status = status;
+    this.toast(`${id} ${status.replace('_', ' ')}`, status === 'resolved' ? 'success' : '');
+    this.logAction(`${status === 'resolved' ? 'Resolved complaint' : 'Updated complaint'} ${id}`);
+    this.updateBadges();
+    this.render();
+  },
+  
+  openComplaintModal(id) {
+    const c = DB.complaints.find(x => x.id === id);
+    if (!c) return;
+    this.openModal(`
+      <div class="modal-head">
+        <div>
+          <div class="card-title">${c.id}</div>
+          <span class="wf-label">${c.cust} · ${c.created}</span>
+        </div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><span class="wf-label">Customer</span><div class="input" style="background: var(--bg);">${c.cust}</div></div>
+          <div><span class="wf-label">Vendor</span><div class="input" style="background: var(--bg);">${c.vendor}</div></div>
+          <div><span class="wf-label">Rider</span><div class="input" style="background: var(--bg);">${c.rider}</div></div>
+          <div><span class="wf-label">Order</span><div class="input" style="background: var(--bg);">${c.order}</div></div>
+          <div><span class="wf-label">Type</span><div class="input" style="background: var(--bg);">${c.type}</div></div>
+          <div><span class="wf-label">Priority</span><div class="input" style="background: var(--bg);">${c.priority}</div></div>
+        </div>
+        <span class="wf-label">Subject</span>
+        <div class="input mb-4" style="background: var(--bg); font-weight: 700;">${c.subject}</div>
+        <span class="wf-label">Conversation</span>
+        <div class="flex flex-col gap-2 mb-4">
+          <div style="padding: 10px; border: 1px dashed var(--ink); border-radius: 8px; background: var(--yellow-tint); font-size: 13px;">
+            <div class="text-xs font-bold text-gray-500">${c.cust} · ${c.created} 10:14 AM</div>
+            <div class="mt-1">${c.subject}. Please look into this urgently.</div>
+          </div>
+          <div style="padding: 10px; border: 1px dashed var(--ink); border-radius: 8px; background: var(--paper); font-size: 13px;">
+            <div class="text-xs font-bold text-gray-500">Riya Kapoor (Support) · ${c.created} 10:42 AM</div>
+            <div class="mt-1">Hi ${c.cust.split(' ')[0]}, apologies for the inconvenience. I'm looking into this and will get back within 2 hours.</div>
+          </div>
+        </div>
+        <textarea class="input" placeholder="Reply to customer..." style="min-height: 80px;"></textarea>
+      </div>
+      <div class="modal-foot">
+        ${c.status === 'open' ? `<button class="btn btn-primary" onclick="App.complaintAction('${c.id}', 'in_progress'); App.closeModal();">Start Working</button>` : ''}
+        ${c.status === 'in_progress' ? `<button class="btn btn-success" onclick="App.complaintAction('${c.id}', 'resolved'); App.closeModal();">Resolve</button>` : ''}
+        ${c.status === 'resolved' ? `<button class="btn btn-danger" onclick="App.complaintAction('${c.id}', 'in_progress'); App.closeModal();">Reopen</button>` : ''}
+        <button class="btn" onclick="App.toast('Reply sent to ${c.cust}'); App.closeModal();">Send Reply</button>
+      </div>
+    `);
+  },
+  
+  settleTxn(id) {
+    const t = DB.transactions.find(x => x.id === id);
+    if (!t) return;
+    t.status = 'success';
+    this.toast(`${id} settled successfully`, 'success');
+    this.logAction(`Settled transaction ${id} · ${fmtINR(t.amount)} to ${t.party}`);
+    this.render();
+  },
+  
+  openAdminModal(id) {
+    const a = DB.admins.find(x => x.id === id);
+    if (!a) return;
+    const roles = ['Super Admin', 'Operations', 'Finance', 'Support', 'Content'];
+    this.openModal(`
+      <div class="modal-head">
+        <div>
+          <div class="card-title">${a.name}</div>
+          <span class="wf-label">${a.id} · ${a.email}</span>
+        </div>
+        <button class="btn btn-sm" onclick="App.closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><span class="wf-label">Name</span><input class="input" id="a-name" value="${a.name}"></div>
+          <div><span class="wf-label">Email</span><input class="input" id="a-email" value="${a.email}"></div>
+          <div><span class="wf-label">Role</span><select class="select" id="a-role">${roles.map(r => `<option ${a.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+          <div><span class="wf-label">Status</span><select class="select" id="a-status">${['active', 'inactive', 'suspended'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        </div>
+        <span class="wf-label">Current Permissions (${a.role})</span>
+        <div class="flex flex-wrap gap-2">
+          ${DB.permissions[a.role].map(p => `<span class="badge b-info">${p}</span>`).join('')}
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" onclick="App.openConfirmModal('Suspend Admin', 'Are you sure you want to suspend ${a.name}?', 'Suspend', \"App.adminAction('${a.id}', 'suspended')\", 'danger'); App.closeModal();">Suspend</button>
+        <button class="btn btn-primary" onclick="App.saveAdmin('${a.id}')">Save Changes</button>
+      </div>
+    `);
+  },
+  
+  saveAdmin(id) {
+    const a = DB.admins.find(x => x.id === id);
+    if (!a) return;
+    a.name = document.getElementById('a-name').value.trim();
+    a.email = document.getElementById('a-email').value.trim();
+    a.role = document.getElementById('a-role').value;
+    a.status = document.getElementById('a-status').value;
+    this.toast(`${a.name}'s profile updated`, 'success');
+    this.logAction(`Updated admin ${a.name} (${id}) — role: ${a.role}, status: ${a.status}`);
+    this.closeModal();
+    this.render();
+  },
+  
+  adminAction(id, status) {
+    const a = DB.admins.find(x => x.id === id);
+    if (!a) return;
+    a.status = status;
+    this.toast(`${a.name} ${status}`, status === 'suspended' ? 'danger' : '');
+    this.logAction(`${status === 'suspended' ? 'Suspended' : 'Updated'} admin ${a.name} (${id})`);
+    this.render();
+  },
+  
+  togglePermission(role, module, cell) {
+    const has = DB.permissions[role].includes(module);
+    if (has) {
+      DB.permissions[role] = DB.permissions[role].filter(m => m !== module);
+      cell.innerHTML = '—';
+      cell.style.color = 'var(--ink-faint)';
+    } else {
+      DB.permissions[role].push(module);
+      cell.innerHTML = '✓';
+      cell.style.color = 'var(--success)';
+    }
+    this.toast(`${role} · ${module} ${has ? 'revoked' : 'granted'}`);
+    this.logAction(`${has ? 'Revoked' : 'Granted'} ${module} access to ${role}`);
+  },
+  
+  filterAudit(q) {
+    document.querySelectorAll('#audit-table tbody tr').forEach(r => {
+      r.style.display = r.dataset.admin.includes(q.toLowerCase()) ? '' : 'none';
+    });
+  },
+  
+  generateReport(id, el) {
+    const data = {
+      sales: 'Total revenue ₹2,45,860 · 1,248 orders · AOV ₹197 · Top: Biryani House (389)',
+      vendor: 'Biryani House leads with 389 orders · 94% acceptance · 4.8★ avg',
+      rider: 'Rajesh Kumar: 412 deliveries, 4.7★ · 2 riders suspended this month',
+      customer: '5,421 customers · 68% repeat rate · avg 3.2 orders/user',
+      payments: '242 success · 6 failed · 4 pending · 1 refund processed',
+      complaints: '6 total · 2 resolved · 4 open · avg resolution 18 hrs',
+      regional: 'North India leads (312 orders) · Hyderabad peak for Ramadan'
+    };
+    document.getElementById('rep-' + id).innerHTML = `<div class="text-xs" style="background: var(--bg); padding: 8px; border: 1px dashed var(--ink); border-radius: 6px;">${data[id]}</div><div class="text-sm text-gray-500 mt-2">✓ generated just now · <span style="color: var(--info); text-decoration: underline; cursor: pointer;" onclick="App.toast('Report exported as CSV', 'success')">download</span></div>`;
+    this.toast(`${id} report generated`, 'success');
+  }
+};
+
+// Initialize App
+App.init();
+</script>
+</body>
+</html>
